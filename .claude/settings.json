@@ -5,6 +5,7 @@
   },
   "permissions": {
     "allow": [
+      "Bash(bash .claude/scripts/github-leitura.sh *)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
@@ -32,6 +33,15 @@
       "Bash(gh auth refresh *)",
       "Bash(gh auth logout *)",
       "Bash(gh auth token *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh search *)",
+      "Bash(gh api *issues*)",
+      "Bash(gh api *pulls*)",
+      "Bash(gh api *comments*)",
       "Bash(gh repo clone *)",
       "Bash(git clone *)",
       "Bash(gh run download *)"
