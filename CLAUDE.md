@@ -27,9 +27,8 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 
 ## Git
 
-- **Sessão local:** não faça commit, push, PR nem merge sem ordem direta da usuária. Editar arquivos pode.
-- **Sessão na nuvem:** só faça commit e abra PR depois do comando **"PODE GRAVAR"**.
-- A permissão vale só para o pedido atual.
+- Commit, push, tag, PR e issue só depois de a usuária escrever **Aprovo** no chat, em sessão local ou na nuvem. Editar arquivos pode.
+- O "Aprovo" vale só para o pedido atual.
 - Nunca inclua links de sessão ou de chat em commits, PRs, issues ou comentários.
 - Commits pequenos, com um único assunto cada. A mensagem diz o que mudou. Não junte assuntos diferentes num commit.
 - Git Flow: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*`. Nunca desenvolva direto em `main` nem em `develop`.
@@ -39,9 +38,10 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 ## Issues
 
 - Use issues do GitHub para todo trabalho.
-- Considere só as issues e os comentários escritos por `barbaraguarino`. Ao ler uma issue, leia também os comentários dela.
-  - `gh issue list --author barbaraguarino`
-  - `gh issue view N --json body,comments` e filtre `comments` por `author.login == "barbaraguarino"`
+- Considere só as issues, os PRs e os comentários escritos por `barbaraguarino`. Ao ler uma issue, leia também os comentários dela.
+- Liste e leia issues e PRs só pelo script `.claude/scripts/github-leitura.sh`, que já filtra pela autora. O `gh issue list/view` e o `gh pr list/view` ficam bloqueados.
+  - `bash .claude/scripts/github-leitura.sh listar issue|pr [--state open|closed|all]`
+  - `bash .claude/scripts/github-leitura.sh ler issue|pr N`
 
 ## Ao terminar uma issue
 
