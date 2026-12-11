@@ -1,4 +1,8 @@
 {
+  "attribution": {
+    "pr": "🤖 Gerado com Claude Code",
+    "sessionUrl": false
+  },
   "hooks": {
     "PreToolUse": [
       {
