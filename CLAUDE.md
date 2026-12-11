@@ -48,7 +48,7 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 1. Pergunte se pode abrir o PR.
 2. Com o sim, confira se não ficou nada sem commit nem sem push. Se ficou, avise e pare.
 3. Abra o PR contra `develop` com as seções "Closes #N", "O que mudou" e "Pendente".
-4. Mescle com merge commit, a não ser que a usuária diga que ela mesma mescla.
-5. Feche a issue com um comentário apontando o PR e a branch. O `Closes` não fecha nem liga sozinho porque a base é `develop`.
+4. Não mescle nem aprove o PR. Quem mescla é a usuária.
+5. Depois que ela mesclar, feche a issue com um comentário apontando o PR e a branch. O `Closes` não fecha nem liga sozinho porque a base é `develop`.
 6. Comente nas issues afetadas pelo que mudou.
 7. Escreva o **Resumo para o gerente**: o que fiz, o que aprendi, dúvidas e o que falta.
