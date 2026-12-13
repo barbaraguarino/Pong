@@ -26,8 +26,9 @@ Este é um projeto de estudo: todo o código é escrito pela autora, como prepar
 
 | Tecla | Função |
 |---|---|
+| `ENTER` | Jogar (no menu) |
 | `ESPAÇO` | Sacar (no início e depois de cada gol) |
-| `ESC` | Fechar o jogo (no futuro: voltar ao menu / pausar) |
+| `ESC` | Voltar ao menu; no menu, fechar o jogo |
 
 ## Tecnologias
 
