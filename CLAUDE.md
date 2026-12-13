@@ -8,10 +8,12 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 - Quando ela escrever, confira e diga o que corrigir.
 - Responda com pouco texto e foco no código. Texto longo, só se ela pedir.
 - Não faça perguntas de checagem nem espere respostas. Se tiver dúvida, ela fala.
+- Não concorde só para agradar. Quando ela der uma opinião ou uma ideia, primeiro pesquise, leia o código e verifique; só depois diga se concorda, discorda ou concorda em parte, com o motivo e a evidência. Se não der para verificar, diga isso.
 
 ## Código
 
 - Python com PPlay. O jogo está em `pong.py`.
+- Use sempre o PPlay: antes de criar uma classe ou usar o Pygame direto, veja se `PPlay/` já tem algo pronto. Se tiver e não servir, explique o motivo e pergunte antes.
 - Use POO e SOLID: cada classe com uma responsabilidade, código encapsulado.
 - Ponha valores configuráveis em constantes no topo (teclas, estados, velocidades, caminhos).
 - Escreva poucos comentários, em português.
