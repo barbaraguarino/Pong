@@ -31,6 +31,7 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 
 - Commit, push, tag, PR e issue só depois de a usuária escrever **Aprovo** no chat, em sessão local ou na nuvem. Editar arquivos pode.
 - O "Aprovo" vale só para o pedido atual.
+- Com o "Aprovo", o Claude faz os commits, o push e abre o PR, sem precisar mostrar a mensagem antes. A usuária confere e mescla o PR.
 - Nunca inclua links de sessão ou de chat em commits, PRs, issues ou comentários.
 - Commits pequenos, com um único assunto cada. A mensagem diz o que mudou. Não junte assuntos diferentes num commit.
 - Git Flow: `main`, `develop`, `feature/*`, `release/*`, `hotfix/*`. Nunca desenvolva direto em `main` nem em `develop`.
@@ -47,8 +48,8 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 
 ## Ao terminar uma issue
 
-1. Pergunte se pode abrir o PR.
-2. Com o sim, confira se não ficou nada sem commit nem sem push. Se ficou, avise e pare.
+1. Peça o "Aprovo" para fazer os commits, o push e abrir o PR.
+2. Com o "Aprovo", faça os commits e o push do que faltar e confira se não sobrou nada.
 3. Abra o PR contra `develop` com as seções "Closes #N", "O que mudou" e "Pendente".
 4. Não mescle nem aprove o PR. Quem mescla é a usuária.
 5. Depois que ela mesclar, feche a issue com um comentário apontando o PR e a branch. O `Closes` não fecha nem liga sozinho porque a base é `develop`.
