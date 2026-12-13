@@ -50,7 +50,10 @@ VELOCIDADE_RAQUETE = 400
 TECLAS_P1 = ('w', 's')
 TECLAS_P2 = ('up', 'down')
 TECLA_SAQUE = 'SPACE'
-TECLA_FECHAR = 'ESC'
+TECLA_VOLTAR = 'ESC'
+TECLA_JOGAR = 'ENTER'
+
+MENU_TEXTO = 'APERTE ENTER PARA JOGAR'
 
 ESPERANDO = 'esperando'
 JOGANDO = 'jogando'
@@ -151,8 +154,11 @@ class Controle:
     def sacar(self):
         return self.teclado.key_down(TECLA_SAQUE)
 
-    def fechar(self):
-        return self.teclado.key_pressed(TECLA_FECHAR)
+    def jogar(self):
+        return self.teclado.key_down(TECLA_JOGAR)
+
+    def voltar(self):
+        return self.teclado.key_down(TECLA_VOLTAR)
 
     def direcao(self, teclas):
         cima, baixo = teclas
@@ -329,13 +335,82 @@ class Partida:
         self.bola.desenha()
 
 
+class Tela:
+    def atualiza(self, dt):
+        raise NotImplementedError
+
+    def desenha(self):
+        raise NotImplementedError
+
+
+class TelaMenu(Tela):
+    def __init__(self, controle, telas):
+        self.controle = controle
+        self.telas = telas
+        self.texto = TextoSprite(MENU_TEXTO)
+        self.texto.set_position(LARGURA/2 - self.texto.largura/2, ALTURA/2)
+
+    def atualiza(self, dt):
+        if self.controle.jogar():
+            self.telas.abre_jogo()
+        elif self.controle.voltar():
+            self.telas.fecha()
+
+    def desenha(self):
+        self.texto.desenha()
+
+
+class TelaJogo(Tela):
+    def __init__(self, controle, telas):
+        self.controle = controle
+        self.telas = telas
+        self.partida = Partida(controle)
+        self.aviso = Aviso()
+        self.aviso_vencedor = AvisoVencedor()
+
+    def atualiza(self, dt):
+        if self.controle.voltar():
+            self.telas.abre_menu()
+            return
+        if self.partida.esperando_saque():
+            self.aviso.atualiza(dt)
+        self.partida.atualiza(dt)
+
+    def desenha(self):
+        self.partida.desenha()
+        if self.partida.esperando_saque():
+            self.aviso.desenha()
+        if self.partida.terminou():
+            self.aviso_vencedor.desenha(self.partida.vencedor)
+
+
+class GerenciadorDeTelas:
+    def __init__(self, controle):
+        self.controle = controle
+        self.aberto = True
+        self.abre_menu()
+
+    def abre_menu(self):
+        self.atual = TelaMenu(self.controle, self)
+
+    def abre_jogo(self):
+        self.atual = TelaJogo(self.controle, self)
+
+    def fecha(self):
+        self.aberto = False
+
+    def atualiza(self, dt):
+        self.atual.atualiza(dt)
+
+    def desenha(self):
+        self.atual.desenha()
+
+
 class Pong:
     def __init__(self):
         self.janela = Window(LARGURA, ALTURA, "Pong")
         self.controle = Controle(self.janela.keyboard)
-        self.partida = Partida(self.controle)
-        self.aviso = Aviso()
-        self.aviso_vencedor = AvisoVencedor()
+        self.telas = GerenciadorDeTelas(self.controle)
 
     def delta_time(self):
         return min(self.janela.delta_time(), DT_MAXIMO)
@@ -344,23 +419,14 @@ class Pong:
         fps = int(self.janela.get_fps())
         self.janela.draw_text(f"FPS: {fps}", FPS_X, FPS_Y, FPS_TAMANHO, FPS_COR)
 
-    def fechar(self):
-        if self.controle.fechar():
-            self.janela.close()
-
     def run(self):
-        while True:
-            self.fechar()
+        while self.telas.aberto:
             dt = self.delta_time()
-            self.partida.desenha()
-            if self.partida.esperando_saque():
-                self.aviso.atualiza(dt)
-                self.aviso.desenha()
-            if self.partida.terminou():
-                self.aviso_vencedor.desenha(self.partida.vencedor)
-            self.partida.atualiza(dt)
+            self.telas.desenha()
+            self.telas.atualiza(dt)
             self.desenha_fps()
             self.janela.update()
+        self.janela.close()
 
 
 Pong().run()
