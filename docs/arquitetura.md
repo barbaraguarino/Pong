@@ -1,31 +1,58 @@
 # Arquitetura do código
 
-O jogo está em `pong.py`. As constantes ficam no topo e as classes vêm depois. Cada classe cuida de uma coisa só.
+O jogo está em `pong.py`. As constantes ficam no topo e as classes vêm depois. São 13 classes e 2 funções pequenas (`caminho_da_letra` e `confirmou`).
+
+## Quem guarda quem
+
+```
+Jogo                         (janela, laço, qual tela está aberta, músicas, FPS)
+├── Menu → Botao × 5 → Elemento × 2 (imagem normal e selecionada)
+├── Manual → TextoSprite (título e rodapé)
+├── Opcoes → TextoSprite (guarda se o FPS aparece)
+├── Vitoria → Elemento × 2 (títulos), TextoSprite, Music
+└── Partida                  (criada a cada "Jogar")
+      ├── Elemento           (linha central)
+      ├── Jogador × 2 → Raquete
+      ├── Bola
+      └── Placar → TextoSprite × 2
+```
+
+## Herança: "é um" e "tem um"
+
+```
+Sprite (PPlay)
+└── Elemento            é um Sprite, e sabe se centralizar
+      ├── Raquete       é um Elemento
+      └── Bola          é um Elemento
+```
+
+O resto é "tem um": o `Jogador` tem uma `Raquete`, a `Partida` tem jogadores, bola e placar, o `Botao` tem duas imagens.
+
+## As classes
 
 | Classe | Responsabilidade |
 |---|---|
-| `Pong` | A janela: o laço principal, o `delta_time` limitado por `DT_MAXIMO`, o FPS e fechar a janela quando o gerenciador avisa que acabou. |
-| `GerenciadorDeTelas` | Guarda a tela atual, faz a troca (`abre_menu`, `abre_jogo`) e avisa o fim do jogo (`fecha`). |
-| `Tela` | Classe base: define que toda tela tem `atualiza(dt)` e `desenha()`. |
-| `TelaMenu` | Menu provisório: um texto, `ENTER` para jogar e `ESC` para fechar o jogo. |
-| `TelaJogo` | Junta a `Partida`, o aviso de saque e o aviso de vencedor. `ESC` volta ao menu. |
-| `Partida` | As regras: o estado (`ESPERANDO`, `JOGANDO` ou `FIM_DA_PARTIDA`), o saque, o gol, quem pontua, o vencedor ao chegar a `PONTOS_PARA_VENCER` e o reinício com `ESPAÇO`. |
-| `Jogador` | Raquete, teclas, lado (`ESQUERDA` ou `DIREITA`) e pontos (`marca_ponto`, `zera`). |
-| `Raquete` | Move a raquete sem sair da tela. |
-| `Bola` | Move, quica no topo e na base, rebate nas raquetes (só elas aceleram a bola) e informa por qual lado saiu (`saida()`). Não sabe nada de jogadores. |
-| `Controle` | Lê o teclado: a direção de cada jogador, o saque, jogar e voltar. |
-| `Quadra` | Desenha a linha central. |
-| `TextoSprite` | Escreve um texto com sprites, um por caractere. Por padrão usa as letras de `sprites/ui/font/`; recebe outra função de caminho para os dígitos. |
-| `Placar` | Mostra os pontos de cada jogador com os dígitos de `sprites/game/digits/`, um número de cada lado da quadra. |
-| `Aviso` | O aviso piscando "APERTE ESPACO PARA SACAR". |
-| `AvisoVencedor` | Desenha o heading de quem venceu (`sprites/ui/headings/`). Só desenha; a regra fica na `Partida`. |
+| `Jogo` | Abre a janela e roda o laço. Guarda a tela atual (`TELA_MENU`, `TELA_MANUAL`, `TELA_OPCOES`, `TELA_JOGO` ou `TELA_VITORIA`), troca de tela e escolhe a música. Lê o `delta_time` limitado a `DT_MAXIMO`. |
+| `Elemento` | Um `Sprite` do PPlay com `centraliza(horizontal, vertical)`. |
+| `Raquete` | `Elemento` com `lado` (`ESQUERDA` ou `DIREITA`). Nasce na margem certa e `anda(direcao, dt)` sem sair da tela. |
+| `Jogador` | Tem uma `Raquete`, as teclas (cima e baixo) e os pontos. `atualiza(dt)` lê o teclado e move a raquete. |
+| `Bola` | `Elemento` que `anda(dt)`, `quica()` no topo e na base, `rebate(raquete)` (e acelera), diz por qual lado `saida()` e `reinicia(lado)` no centro com um ângulo sorteado. |
+| `Partida` | As regras: move os jogadores e a bola, vê o rebate, o gol (`gol(lado)`), os pontos e o `vencedor` (quem chega a `PONTOS_PARA_VENCER`). Depois do vencedor, a bola para. |
+| `Placar` | Mostra os pontos de cada jogador, um de cada lado da linha central, com os dígitos em pixel. Só refaz o número quando os pontos mudam. |
+| `TextoSprite` | Escreve um texto com uma imagem por caractere (`sprites/ui/font/` para letras, `sprites/game/digits/` para números). |
+| `Botao` | Um botão do menu: imagem normal, imagem selecionada e se está selecionado. |
+| `Menu` | O logo e os botões. ↑ e ↓ trocam a seleção, `escolhida()` diz qual opção o ENTER confirmou. Não decide a troca de tela. |
+| `Manual` | A tela "Como jogar". O corpo usa a fonte do sistema (`draw_text`) para ficar legível. |
+| `Opcoes` | A tela de opções. Por enquanto tem uma só: mostrar o FPS (sim ou não). O ENTER troca. O `Jogo` lê `opcoes.mostrar_fps` e desenha o FPS em qualquer tela, no canto superior esquerdo. Começa desligado. |
+| `Vitoria` | A tela de quem venceu: o título pisca e toca o jingle uma vez. |
 
-## Decisões
+## Decisões de funcionamento
 
-- **Telas:** há um laço só, em `Pong.run()`, que chama a tela atual pelo gerenciador. Assim, o `delta_time` e o FPS não se repetem em cada tela.
-- **Troca de telas:** só uma tela é atualizada por quadro. A tela nova começa a ler o teclado no quadro seguinte, então um toque não vale para duas telas.
-- **Partida nova:** `abre_jogo()` cria outra `TelaJogo`, por isso voltar ao menu e jogar de novo começa em 0 a 0.
-- **Lados:** `ESQUERDA = -1` e `DIREITA = 1` seguem o eixo x da tela. Os jogadores ficam num dicionário por lado, então o adversário é `jogadores[-lado]`.
-- **Saque:** depois de um gol, a bola volta ao centro com `VELOCIDADE_INICIAL` e sai na direção de quem sofreu o gol (`Partida.direcao_do_saque`).
-- **Teclas de um toque:** o saque, o `ENTER` e o `ESC` usam `key_down`, que só vale no quadro em que a tecla foi apertada. Com `key_pressed`, segurar o `ESC` voltaria ao menu e fecharia o jogo no quadro seguinte. O movimento das raquetes usa `key_pressed`, que vale enquanto a tecla está segurada.
-- **Delta time:** a bola e as raquetes andam em pixels por segundo. O `dt` é lido uma vez por quadro em `Pong.run()` e limitado a `DT_MAXIMO` (1/30 s). Sem esse limite, o tempo que a abertura do PPlay leva seria contado no 2º quadro e a bola daria um salto.
+- **Telas:** o `Jogo` guarda uma string com a tela atual, e `atualiza_e_desenha()` escolhe o que fazer. Só uma tela roda por quadro.
+- **ESC:** no menu sai do jogo. No manual, nas opções, na partida (desistir) e na vitória volta ao menu. Usa `key_down`, que só vale no quadro em que a tecla foi apertada.
+- **Partida nova:** o `Jogo` cria uma `Partida` ao escolher "Jogar" e a descarta ao voltar ao menu. Por isso toda partida começa em 0 a 0.
+- **Lados:** `ESQUERDA = -1` e `DIREITA = 1`. Os jogadores ficam num dicionário por lado, então quem pontua quando a bola sai por `lado` é `jogadores[-lado]`.
+- **Direção da bola:** cada saída sorteia um ângulo entre `-ANGULO_MAXIMO` e `+ANGULO_MAXIMO` graus em relação à horizontal. `dir_x = cos` e `dir_y = sen`, então a velocidade total é sempre `velocidade`. Depois de um gol, a bola sai para o lado de quem sofreu o gol, sem esperar nenhuma tecla.
+- **Delta time:** a bola e as raquetes andam em pixels por segundo. O `dt` é lido uma vez por quadro e limitado a `DT_MAXIMO` (1/30 s), para o tempo da abertura do PPlay não causar um salto no 2º quadro.
+- **Música:** o `Music` do PPlay usa um canal só, então cada música nova substitui a anterior: menu (loop), partida (loop) e o jingle de vitória (uma vez).
+- **Teclas:** o `ENTER` também aceita o do teclado numérico (`KP_ENTER`).
