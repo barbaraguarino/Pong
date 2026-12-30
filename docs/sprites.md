@@ -17,7 +17,7 @@ Todos os sprites são PNG e ficam em `sprites/`, divididos em dois grupos. Eles 
 | Pasta | Conteúdo |
 |---|---|
 | `avatars/` | Avatares do jogador |
-| `buttons/` | Botões do menu |
+| `buttons/` | Botões do menu. `btn_como_jogar` e `btn_como_jogar_selected` foram feitos sobre o `btn_empty` com as letras de `font/` (letras de 12 × 20, espaço de 4) |
 | `cursor/` | Setas e cursor |
 | `font/` | Fonte em pixel, um PNG por caractere |
 | `headings/` | Títulos: `text_pausado`, `text_jogador1_venceu`, `text_jogador2_venceu` |
@@ -34,5 +34,5 @@ Os textos dos sprites de interface estão em português. Eles mostram as telas p
 - Cada caractere tem 24 × 40 pixels, todos com a mesma largura.
 - Arquivos: `char_A.png` a `char_Z.png`, e os símbolos `colon` (`:`), `comma` (`,`), `dash` (`-`), `exclaim` (`!`), `period` (`.`), `plus` (`+`), `question` (`?`).
 - Não há sprite de espaço: o espaço é só um intervalo entre letras.
-- Não há letras minúsculas, acentuadas nem `Ç`. Por isso o aviso de saque diz "ESPACO".
+- Não há letras minúsculas, acentuadas nem `Ç`, e os números vêm de `sprites/game/digits/` (mesmo tamanho). Por isso os textos em pixel são escritos sem acento ("ADVERSARIO"). O corpo do manual usa a fonte do sistema, porque em frases longas esta fonte fica difícil de ler.
 - No código, a classe `TextoSprite` monta um texto com esses arquivos.
