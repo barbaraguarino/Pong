@@ -2,6 +2,13 @@
 
 Regras de trabalho para o Claude neste repositório. Explicações sobre o projeto ficam no `README.md` e em `docs/`.
 
+## Onde está cada coisa
+
+- `docs/STATUS.md`: estado atual e próximos passos. Leia no início e atualize ao terminar uma tarefa.
+- `docs/decisoes.md`: decisões do projeto, em um arquivo só. Leia antes de propor algo grande e registre só o que tinha alternativa real.
+- `docs/arquitetura.md`: as classes e como o código funciona.
+- `.claude/rules/`: regras que só carregam ao mexer nos arquivos de cada área.
+
 ## Como trabalhar com a usuária
 
 - Ela escreve o código. Escreva só quando ela pedir.
@@ -15,10 +22,7 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 - Python com PPlay. O jogo está em `pong.py`.
 - Use sempre o PPlay: antes de criar uma classe ou usar o Pygame direto, veja se `PPlay/` já tem algo pronto. Se tiver e não servir, explique o motivo e pergunte antes.
 - Use POO e SOLID: cada classe com uma responsabilidade, código encapsulado.
-- Ponha valores configuráveis em constantes no topo (teclas, estados, velocidades, caminhos).
-- Escreva poucos comentários, em português.
 - Antes de usar ou explicar algo do PPlay, leia o arquivo inteiro do módulo em `PPlay/`, não só trechos.
-- Sprites ficam em `sprites/game/` e `sprites/ui/` (veja `docs/sprites.md`). Sons ficam em `sounds/` (veja `sounds/README.md`). Não use os caminhos antigos `sprites/*.png`.
 - Não invente comandos de build, lint ou teste que o projeto não tem.
 - Não adicione dependências nem código com licença incompatível com a MIT sem avisar. O repositório é público e deve continuar público.
 
@@ -48,7 +52,7 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 
 ## Ao terminar uma issue
 
-1. Peça o "Aprovo" para fazer os commits, o push e abrir o PR.
+1. Atualize `docs/STATUS.md` e peça o "Aprovo" para fazer os commits, o push e abrir o PR.
 2. Com o "Aprovo", faça os commits e o push do que faltar e confira se não sobrou nada.
 3. Abra o PR contra `develop` com as seções "Closes #N", "O que mudou" e "Pendente".
 4. Não mescle nem aprove o PR. Quem mescla é a usuária.

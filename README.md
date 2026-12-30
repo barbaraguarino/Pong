@@ -8,7 +8,7 @@ Este é um projeto de estudo: todo o código é escrito pela autora, como prepar
 
 ## Funcionalidades previstas
 
-- **Menu gráfico** com os botões Jogar, Dificuldade, Ranking e Sair
+- **Menu gráfico** com os botões Jogar, Como jogar, Ranking, Opções e Sair
 - **1 jogador** contra o computador (IA que acompanha e prevê a bola)
 - **2 jogadores no mesmo teclado**
 - **Dificuldade** em 3 níveis (fácil, médio, difícil)
@@ -26,8 +26,8 @@ Este é um projeto de estudo: todo o código é escrito pela autora, como prepar
 
 | Tecla | Função |
 |---|---|
-| `ENTER` | Jogar (no menu) |
-| `ESPAÇO` | Sacar (no início e depois de cada gol) |
+| `↑` e `↓` | Escolher o botão (no menu) |
+| `ENTER` | Confirmar; na tela de vitória, voltar ao menu |
 | `ESC` | Voltar ao menu; no menu, fechar o jogo |
 
 ## Tecnologias
@@ -65,7 +65,7 @@ pong/
 ├── sounds/
 │   ├── music/    músicas em loop e vinhetas (jingles)
 │   └── sfx/      efeitos sonoros do jogo e da interface
-├── docs/         documentação (arquitetura do código, sprites)
+├── docs/         documentação (status, decisões, arquitetura do código, sprites)
 ├── CLAUDE.md     regras de trabalho para o Claude
 └── LICENSE
 ```
@@ -90,7 +90,7 @@ Cada funcionalidade tem uma **issue** no GitHub ligada à sua branch, e os commi
 
 ## Roteiro
 
-1. **Pong base:** janela, bola, colisões, barras, delta time, placar e reinício com `ESPAÇO`
+1. **Pong base:** janela, bola, colisões, barras, delta time, placar e fim de partida
 2. **Dois jogadores** no mesmo teclado
 3. **Menu e telas:** menu gráfico, escolha de 1 ou 2 jogadores, dificuldade, `ESC` e pausa
 4. **Inteligência:** o computador segue a bola, depois prevê onde ela chega, com dificuldade ajustável
