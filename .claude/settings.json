@@ -45,7 +45,9 @@
       "Bash(gh api *comments*)",
       "Bash(gh repo clone *)",
       "Bash(git clone *)",
-      "Bash(gh run download *)"
+      "Bash(gh run download *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
     ]
   },
   "hooks": {
