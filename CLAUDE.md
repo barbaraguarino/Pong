@@ -15,10 +15,7 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 - Python com PPlay. O jogo está em `pong.py`.
 - Use sempre o PPlay: antes de criar uma classe ou usar o Pygame direto, veja se `PPlay/` já tem algo pronto. Se tiver e não servir, explique o motivo e pergunte antes.
 - Use POO e SOLID: cada classe com uma responsabilidade, código encapsulado.
-- Ponha valores configuráveis em constantes no topo (teclas, estados, velocidades, caminhos).
-- Escreva poucos comentários, em português.
 - Antes de usar ou explicar algo do PPlay, leia o arquivo inteiro do módulo em `PPlay/`, não só trechos.
-- Sprites ficam em `sprites/game/` e `sprites/ui/` (veja `docs/sprites.md`). Sons ficam em `sounds/` (veja `sounds/README.md`). Não use os caminhos antigos `sprites/*.png`.
 - Não invente comandos de build, lint ou teste que o projeto não tem.
 - Não adicione dependências nem código com licença incompatível com a MIT sem avisar. O repositório é público e deve continuar público.
 
