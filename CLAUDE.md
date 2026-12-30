@@ -2,6 +2,13 @@
 
 Regras de trabalho para o Claude neste repositório. Explicações sobre o projeto ficam no `README.md` e em `docs/`.
 
+## Onde está cada coisa
+
+- `docs/STATUS.md`: estado atual e próximos passos. Leia no início e atualize ao terminar uma tarefa.
+- `docs/decisoes.md`: decisões do projeto, em um arquivo só. Leia antes de propor algo grande e registre só o que tinha alternativa real.
+- `docs/arquitetura.md`: as classes e como o código funciona.
+- `.claude/rules/`: regras que só carregam ao mexer nos arquivos de cada área.
+
 ## Como trabalhar com a usuária
 
 - Ela escreve o código. Escreva só quando ela pedir.
@@ -45,7 +52,7 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 
 ## Ao terminar uma issue
 
-1. Peça o "Aprovo" para fazer os commits, o push e abrir o PR.
+1. Atualize `docs/STATUS.md` e peça o "Aprovo" para fazer os commits, o push e abrir o PR.
 2. Com o "Aprovo", faça os commits e o push do que faltar e confira se não sobrou nada.
 3. Abra o PR contra `develop` com as seções "Closes #N", "O que mudou" e "Pendente".
 4. Não mescle nem aprove o PR. Quem mescla é a usuária.

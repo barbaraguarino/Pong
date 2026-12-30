@@ -65,7 +65,7 @@ pong/
 ├── sounds/
 │   ├── music/    músicas em loop e vinhetas (jingles)
 │   └── sfx/      efeitos sonoros do jogo e da interface
-├── docs/         documentação (arquitetura do código, sprites)
+├── docs/         documentação (status, decisões, arquitetura do código, sprites)
 ├── CLAUDE.md     regras de trabalho para o Claude
 └── LICENSE
 ```
