@@ -101,6 +101,12 @@ ANGULO_MAXIMO = 60
 
 MARGEM_RAQUETE = 40
 VELOCIDADE_RAQUETE = 400
+VELOCIDADE_COMPUTADOR = 300
+DISTANCIA_DE_FREIO = 40
+VELOCIDADE_PASSEIO = 120
+TEMPO_PASSEIO = (0.4, 1.2)
+CHANCE_DE_PASSEAR = 0.6
+DISTANCIA_PASSEIO = 150
 
 TECLAS_P1 = ('w', 's')
 TECLAS_P2 = ('up', 'down')
@@ -168,9 +174,9 @@ class Raquete(Elemento):
         else:
             self.x = Window.get_instance().largura - MARGEM_RAQUETE - self.width
 
-    def anda(self, direcao, dt):
+    def anda(self, direcao, dt, velocidade=VELOCIDADE_RAQUETE):
         altura = Window.get_instance().altura
-        self.y += VELOCIDADE_RAQUETE * direcao * dt
+        self.y += velocidade * direcao * dt
         self.y = max(0, min(self.y, altura - self.height))
 
 
@@ -184,8 +190,6 @@ class Jogador:
         self.pontos += 1
 
     def atualiza(self, dt):
-        if self.teclas is None:
-            return
         teclado = Window.get_instance().keyboard
         cima, baixo = self.teclas
         if teclado.key_pressed(cima):
@@ -235,6 +239,43 @@ class Bola(Elemento):
         return None
 
 
+class Computador(Jogador):
+    def __init__(self, caminho, lado, bola):
+        super().__init__(caminho, lado, teclas=())
+        self.bola = bola
+        self.velocidade = VELOCIDADE_COMPUTADOR
+        self.alvo_passeio = self.centro()
+        self.espera = 0
+
+    def centro(self):
+        return self.raquete.y + self.raquete.height / 2
+
+    def passeia(self, dt):
+        # De tempos em tempos, decide se mexe um pouco ou se fica parado.
+        self.espera -= dt
+        if self.espera <= 0:
+            self.espera = random.uniform(*TEMPO_PASSEIO)
+            self.alvo_passeio = self.centro()
+            if random.random() < CHANCE_DE_PASSEAR:
+                self.alvo_passeio += random.uniform(-DISTANCIA_PASSEIO, DISTANCIA_PASSEIO)
+
+    def atualiza(self, dt):
+        metade = Window.get_instance().largura / 2
+        vindo = self.bola.dir_x * self.raquete.lado > 0
+        # Só persegue quando a bola vem e já passou do meio; senão, passeia.
+        if vindo and self.bola.x > metade:
+            alvo = self.bola.y + self.bola.height / 2
+            velocidade = self.velocidade
+            self.alvo_passeio = self.centro()
+        else:
+            self.passeia(dt)
+            alvo = self.alvo_passeio
+            velocidade = VELOCIDADE_PASSEIO
+        # Perto do alvo, vai mais devagar: o movimento fica suave e não treme.
+        direcao = max(-1, min((alvo - self.centro()) / DISTANCIA_DE_FREIO, 1))
+        self.raquete.anda(direcao, dt, velocidade)
+
+
 class Placar:
     def __init__(self, jogadores):
         self.jogadores = jogadores
@@ -263,13 +304,15 @@ class Partida(Scene):
         self.ao_vencer = ao_vencer
         self.linha = Elemento(LINHA_CENTRAL_PNG)
         self.linha.centraliza()
-        # Com 1 jogador, a raquete da direita não tem teclas (fica parada).
-        teclas_direita = TECLAS_P2 if modo == DOIS_JOGADORES else None
+        self.bola = Bola(BOLA_PNG)
+        if modo == DOIS_JOGADORES:
+            direita = Jogador(RAQUETE_P2_PNG, DIREITA, TECLAS_P2)
+        else:
+            direita = Computador(RAQUETE_P2_PNG, DIREITA, self.bola)
         self.jogadores = {
             ESQUERDA: Jogador(RAQUETE_P1_PNG, ESQUERDA, TECLAS_P1),
-            DIREITA: Jogador(RAQUETE_P2_PNG, DIREITA, teclas_direita),
+            DIREITA: direita,
         }
-        self.bola = Bola(BOLA_PNG)
         self.placar = Placar(self.jogadores)
 
     def loop(self):
