@@ -21,6 +21,11 @@ Só entram escolhas que mudam o projeto e tinham alternativa real, em poucas lin
 - **Alternativa:** a tela receber o `Jogo`, marcar um atributo para o `Jogo` ler, ou chamar `SceneManager.change_scene` ela mesma.
 - **Atenção:** o `loop()` não recebe `dt`; as telas usam a função `delta_time()`.
 
+## A escolha de modo reaproveita o `Menu` (2027-01-01, issue 11)
+
+- **Por quê:** a tela de modo é só o logo e uma lista de botões, como o menu. O `Menu` passou a receber os nomes dos botões.
+- **Alternativa:** criar uma classe `EscolhaDeModo`, que repetiria o código do `Menu`.
+
 ## FPS opcional, desligado por padrão (2026-12-30)
 
 - **Por quê:** o contador de FPS do código antigo é uma ajuda de desenvolvimento, e a Barbara quis que o jogador escolhesse mostrar ou não. Fica em Opções.
