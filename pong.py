@@ -101,8 +101,9 @@ ANGULO_MAXIMO = 60
 
 MARGEM_RAQUETE = 40
 VELOCIDADE_RAQUETE = 400
-VELOCIDADE_COMPUTADOR = 300
+VELOCIDADE_COMPUTADOR = 350
 DISTANCIA_DE_FREIO = 40
+DESVIO_COMPUTADOR = 10
 VELOCIDADE_PASSEIO = 120
 TEMPO_PASSEIO = (0.4, 1.2)
 CHANCE_DE_PASSEAR = 0.6
@@ -269,7 +270,13 @@ class Computador(Jogador):
         vindo = self.bola.dir_x * self.raquete.lado > 0
         # Só persegue quando a bola vem e já passou do meio; senão, passeia.
         if vindo and self.bola.x > metade:
-            alvo = self.bola.y + self.bola.height / 2
+            centro_bola = self.bola.y + self.bola.height / 2
+            # Bate fora do meio da raquete, para não devolver sempre reto:
+            # bola na metade de cima sai para cima; na de baixo, para baixo.
+            if centro_bola < Window.get_instance().altura / 2:
+                alvo = centro_bola + DESVIO_COMPUTADOR
+            else:
+                alvo = centro_bola - DESVIO_COMPUTADOR
             velocidade = self.velocidade
             self.alvo_passeio = self.centro()
         else:
