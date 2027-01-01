@@ -30,8 +30,15 @@ Só entram escolhas que mudam o projeto e tinham alternativa real, em poucas lin
 
 - **Por quê:** ele tem raquete e pontos como qualquer jogador, e só o `atualiza(dt)` muda. Seguir a bola o tempo todo parecia adivinhação quando a Barbara jogou; agora ele só persegue quando a bola vem e passa do meio.
 - **Passeio:** fora da perseguição, às vezes mexe e às vezes fica parado, por sorteio, para parecer humano. Antes voltava ao centro. A issue pede um computador não aleatório: o sorteio não entra na reação à bola.
-- **Velocidade:** 300 px/s. Em simulação contra um adversário que não erra (150 pontos), perdeu o ponto em até 10 rebatidas em 60% das vezes com 250, 50% com 275, 33% com 300 e 31% com 325. Outra sequência de sorteios deu 39% com 300.
+- **Velocidade:** 350 px/s desde a issue 51. Antes era 300, escolhida quando a raquete só invertia o lado da bola: em simulação contra um adversário que não erra (150 pontos), perdeu o ponto em até 10 rebatidas em 60% das vezes com 250, 50% com 275, 33% com 300 e 31% com 325. Outra sequência de sorteios deu 39% com 300.
 - **Alternativa:** uma classe `IA` separada ou uma `Raquete` controlada por estratégia (citadas na issue).
+
+## O lugar da batida define o ângulo (2027-01-01, issue 51)
+
+- **Por quê:** o ângulo só era sorteado na saída, e o sorteio decidia se o computador podia ser vencido. Agora o centro da raquete devolve reto e a ponta devolve a até `ANGULO_MAXIMO` (60 graus, o mesmo limite da saída: metade da velocidade continua na horizontal). Antes a raquete só invertia o lado.
+- **Computador:** como mirava o meio da bola, devolvia reto uma bola reta, sem fim. Agora mira 10 px fora do meio; com 20 ou 30 px, errava muito mais na simulação. A velocidade subiu para 350, acima dos 346 px/s que a bola chega a ter na vertical.
+- **Medição:** 144 pontos, adversário simulado que não erra, até 40 rebatidas por ponto. Batendo em lugares variados, o computador perdeu 127 pontos (33 em até 10 rebatidas); só nas pontas, 144 (124 em até 10); só no meio, 11.
+- **Alternativa:** um ângulo mínimo no rebate, o que impediria a bola de sair reta.
 
 ## FPS opcional, desligado por padrão (2026-12-30)
 
