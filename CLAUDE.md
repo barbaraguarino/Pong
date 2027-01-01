@@ -11,8 +11,8 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 
 ## Como trabalhar com a usuária
 
-- Ela escreve o código. Escreva só quando ela pedir.
-- Quando ela escrever, confira e diga o que corrigir.
+- O Claude escreve o código, em passos pequenos, e explica em poucas linhas o que mudou. Ela revisa antes do commit.
+- Se ela escrever algum trecho, confira e diga o que corrigir.
 - Responda com pouco texto e foco no código. Texto longo, só se ela pedir.
 - Não faça perguntas de checagem nem espere respostas. Se tiver dúvida, ela fala.
 - Não concorde só para agradar. Quando ela der uma opinião ou uma ideia, primeiro pesquise, leia o código e verifique; só depois diga se concorda, discorda ou concorda em parte, com o motivo e a evidência. Se não der para verificar, diga isso.
