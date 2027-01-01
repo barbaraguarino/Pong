@@ -7,7 +7,7 @@
 - Issue 47 (telas com `Scene` e `SceneManager`) feita na branch `feature/telas-com-scene`. Testada sem janela, com teclas simuladas, e conferida pela Barbara; concluída no PR 48.
 - Issue 11 (escolha de 1 ou 2 jogadores) feita na branch `feature/escolha-de-modo`. Concluída no PR 49.
 - Issue 14 (computador que segue a bola) feita na branch `feature/ia-segue-a-bola`. Testada sem janela; a Barbara jogou e conferiu a perseguição e o passeio. Concluída no PR 50.
-- Issue 51 (ângulo pelo ponto da batida) feita na branch `feature/angulo-do-rebate`. Testada e medida sem janela; falta a Barbara conferir no jogo e abrir o PR.
+- Issue 51 (ângulo pelo ponto da batida) feita na branch `feature/angulo-do-rebate`. Testada e medida sem janela; conferida pela Barbara no jogo. PR 52 aberto.
 - Com 1 jogador, se o computador vencer, a tela mostra "jogador 2 venceu".
 - O Ranking aparece no menu e ainda não faz nada.
 
