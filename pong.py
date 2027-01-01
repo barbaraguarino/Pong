@@ -27,6 +27,10 @@ RANKING = 'ranking'
 OPCOES = 'opcoes'
 SAIR = 'sair'
 MENU_OPCOES = (JOGAR, COMO_JOGAR, RANKING, OPCOES, SAIR)
+UM_JOGADOR = '1_jogador'
+DOIS_JOGADORES = '2_jogadores'
+VOLTAR = 'voltar'
+MODO_OPCOES = (UM_JOGADOR, DOIS_JOGADORES, VOLTAR)
 BOTAO_PNG = 'sprites/ui/buttons/btn_{}.png'
 BOTAO_SELECIONADO_PNG = 'sprites/ui/buttons/btn_{}_selected.png'
 BOTOES_Y = 300
@@ -180,6 +184,8 @@ class Jogador:
         self.pontos += 1
 
     def atualiza(self, dt):
+        if self.teclas is None:
+            return
         teclado = Window.get_instance().keyboard
         cima, baixo = self.teclas
         if teclado.key_pressed(cima):
@@ -252,14 +258,16 @@ class Placar:
 
 
 class Partida(Scene):
-    def __init__(self, ao_vencer):
+    def __init__(self, modo, ao_vencer):
         super().__init__()
         self.ao_vencer = ao_vencer
         self.linha = Elemento(LINHA_CENTRAL_PNG)
         self.linha.centraliza()
+        # Com 1 jogador, a raquete da direita não tem teclas (fica parada).
+        teclas_direita = TECLAS_P2 if modo == DOIS_JOGADORES else None
         self.jogadores = {
             ESQUERDA: Jogador(RAQUETE_P1_PNG, ESQUERDA, TECLAS_P1),
-            DIREITA: Jogador(RAQUETE_P2_PNG, DIREITA, TECLAS_P2),
+            DIREITA: Jogador(RAQUETE_P2_PNG, DIREITA, teclas_direita),
         }
         self.bola = Bola(BOLA_PNG)
         self.placar = Placar(self.jogadores)
@@ -436,10 +444,15 @@ class Jogo:
     def __init__(self):
         self.janela = Window(LARGURA, ALTURA, TITULO)
         self.menu = Menu(MENU_OPCOES, {
-            JOGAR: self.jogar,
+            JOGAR: self.abre_escolha_modo,
             COMO_JOGAR: self.abre_manual,
             OPCOES: self.abre_opcoes,
             SAIR: self.sair,
+        })
+        self.escolha_modo = Menu(MODO_OPCOES, {
+            UM_JOGADOR: lambda: self.jogar(UM_JOGADOR),
+            DOIS_JOGADORES: lambda: self.jogar(DOIS_JOGADORES),
+            VOLTAR: self.volta_ao_menu,
         })
         self.manual = Manual()
         self.opcoes = Opcoes()
@@ -471,9 +484,13 @@ class Jogo:
         self.tela = tela
         SceneManager.change_scene(tela)
 
-    def jogar(self):
+    def abre_escolha_modo(self):
+        self.escolha_modo.seleciona(0)
+        self.mostra(self.escolha_modo)
+
+    def jogar(self, modo):
         self.toca(self.musica_partida)
-        self.mostra(Partida(self.vence))
+        self.mostra(Partida(modo, self.vence))
 
     def abre_manual(self):
         self.mostra(self.manual)
@@ -491,7 +508,7 @@ class Jogo:
     def volta_ao_menu(self):
         if self.tela is self.vitoria:
             self.vitoria.para()
-        if self.tela not in (self.manual, self.opcoes):
+        if self.tela not in (self.escolha_modo, self.manual, self.opcoes):
             self.toca(self.musica_menu)
         self.mostra(self.menu)
 
