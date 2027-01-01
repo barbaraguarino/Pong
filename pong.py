@@ -227,7 +227,12 @@ class Bola(Elemento):
     def rebate(self, raquete):
         indo_para_a_raquete = self.dir_x * raquete.lado > 0
         if indo_para_a_raquete and self.collided(raquete):
-            self.dir_x = -self.dir_x
+            # Onde bateu: -1 na ponta de cima, 0 no meio, 1 na ponta de baixo.
+            distancia = (self.y + self.height / 2) - (raquete.y + raquete.height / 2)
+            posicao = max(-1, min(distancia / (raquete.height / 2), 1))
+            angulo = math.radians(posicao * ANGULO_MAXIMO)
+            self.dir_x = -raquete.lado * math.cos(angulo)
+            self.dir_y = math.sin(angulo)
             self.velocidade = min(self.velocidade + AUMENTO_POR_BATIDA, VELOCIDADE_MAXIMA)
 
     def saida(self):
