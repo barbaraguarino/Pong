@@ -6,14 +6,20 @@ Só entram escolhas que mudam o projeto e tinham alternativa real, em poucas lin
 
 - **Por quê:** é a biblioteca usada na disciplina, e aproveitar o que ela já tem evita criar classes repetidas.
 - **Alternativa:** usar o Pygame direto ou criar classes próprias, só quando o PPlay não servir.
-- **Atenção:** as telas antigas (`Tela` e `GerenciadorDeTelas`) foram criadas antes desta decisão e saíram na issue 42. O PPlay tem `Scene` e `SceneManager`, que **não foram usados** na nova divisão (ver abaixo).
+- **Atenção:** as telas antigas (`Tela` e `GerenciadorDeTelas`) foram criadas antes desta decisão e saíram na issue 42. No lugar delas, o jogo usa `Scene` e `SceneManager` do PPlay desde a issue 47.
 
 ## Classes refeitas do zero, 13 em vez de 15 (2026-12-30, issue 42)
 
 - **Por quê:** a Barbara sentia classes demais e soltas. O caminho da tecla W passava por 6 classes, 4 delas só repassando a chamada.
 - **O que mudou:** `Bola` e `Raquete` herdam de `Elemento`, que herda de `Sprite` do PPlay e sabe se centralizar. `Jogador` tem a `Raquete`; saíram `Controle`, `Tela`, `GerenciadorDeTelas`, `Quadra`, `Aviso` e `AvisoVencedor`. O `Jogo` guarda a tela atual e o caminho do W ficou em 3 saltos: `Jogo` → `Partida` → `Jogador` → `Raquete`.
-- **Alternativa:** a proposta original da issue (15 para 11 classes, com `Scene` e `SceneManager`). **Não foi testada nesta rodada:** a divisão foi construída funcionalidade por funcionalidade com a Barbara. Pendente: decidir se as telas migram para `Scene` (o `loop()` dela não recebe `dt`).
+- **Alternativa:** a proposta original da issue (15 para 11 classes, com `Scene` e `SceneManager`). **Não foi testada nesta rodada:** a divisão foi construída funcionalidade por funcionalidade com a Barbara. A migração para `Scene` veio depois, na issue 47.
 - **Atenção:** a contagem caiu pouco (15 para 13), mas as classes têm um papel claro e há menos repasse.
+
+## Telas com `Scene`, trocadas por funções (2027-01-01, issue 47)
+
+- **Por quê:** o `Jogo` escolhia a tela com uma string e vários `if/elif`, e ainda faltam pausa, derrota, nome e ranking. Agora as telas herdam de `Scene` e cada uma recebe a função que troca de tela, então não conhece o `Jogo` nem as outras telas. Antes, a string ficava no `Jogo`.
+- **Alternativa:** a tela receber o `Jogo`, marcar um atributo para o `Jogo` ler, ou chamar `SceneManager.change_scene` ela mesma.
+- **Atenção:** o `loop()` não recebe `dt`; as telas usam a função `delta_time()`.
 
 ## FPS opcional, desligado por padrão (2026-12-30)
 
