@@ -4,6 +4,7 @@ from PPlay.window import Window
 from PPlay.sprite import Sprite
 from PPlay.sound import Music
 from PPlay.fontes import Fontes
+from PPlay.scenemanager import Scene, SceneManager
 
 LARGURA = 1200
 ALTURA = 800
@@ -32,12 +33,6 @@ BOTOES_Y = 300
 BOTOES_ESPACO = 64
 
 PONTOS_PARA_VENCER = 11
-
-TELA_MENU = 'menu'
-TELA_MANUAL = 'manual'
-TELA_OPCOES = 'opcoes'
-TELA_JOGO = 'jogo'
-TELA_VITORIA = 'vitoria'
 
 VENCEDOR_PNG = {
     ESQUERDA: 'sprites/ui/headings/text_jogador1_venceu.png',
@@ -119,6 +114,10 @@ def caminho_da_letra(letra):
 def confirmou():
     teclado = Window.get_instance().keyboard
     return any(teclado.key_down(tecla) for tecla in TECLAS_CONFIRMAR)
+
+
+def delta_time():
+    return min(Window.get_instance().delta_time(), DT_MAXIMO)
 
 
 class Elemento(Sprite):
@@ -252,23 +251,23 @@ class Placar:
             self.numeros[lado].desenha()
 
 
-class Partida:
-    def __init__(self):
+class Partida(Scene):
+    def __init__(self, ao_vencer):
+        super().__init__()
+        self.ao_vencer = ao_vencer
         self.linha = Elemento(LINHA_CENTRAL_PNG)
         self.linha.centraliza()
         self.jogadores = {
             ESQUERDA: Jogador(RAQUETE_P1_PNG, ESQUERDA, TECLAS_P1),
             DIREITA: Jogador(RAQUETE_P2_PNG, DIREITA, TECLAS_P2),
         }
-        self.vencedor = None
         self.bola = Bola(BOLA_PNG)
         self.placar = Placar(self.jogadores)
 
-    def atualiza(self, dt):
+    def loop(self):
+        dt = delta_time()
         for jogador in self.jogadores.values():
             jogador.atualiza(dt)
-        if self.vencedor is not None:
-            return
         self.bola.anda(dt)
         self.bola.quica()
         for jogador in self.jogadores.values():
@@ -280,11 +279,11 @@ class Partida:
     def gol(self, lado):
         jogador = self.jogadores[-lado]
         jogador.marca_ponto()
-        if jogador.pontos >= PONTOS_PARA_VENCER:
-            self.vencedor = -lado
         self.bola.reinicia(lado)
+        if jogador.pontos >= PONTOS_PARA_VENCER:
+            self.ao_vencer(-lado)
 
-    def desenha(self):
+    def draw(self):
         self.linha.draw()
         self.placar.desenha()
         for jogador in self.jogadores.values():
@@ -310,9 +309,10 @@ class Botao:
             self.normal.draw()
 
 
-class Menu:
-    def __init__(self):
-        self.janela = Window.get_instance()
+class Menu(Scene):
+    def __init__(self, acoes):
+        super().__init__()
+        self.acoes = acoes
         self.logo = Elemento(LOGO_PNG)
         self.logo.centraliza(vertical=False)
         self.logo.y = LOGO_Y
@@ -324,12 +324,14 @@ class Menu:
         self.indice = 0
         self.botoes[self.indice].selecionado = True
 
-    def atualiza(self):
-        teclado = self.janela.keyboard
-        if teclado.key_down(TECLA_CIMA):
+    def loop(self):
+        if self.teclado.key_down(TECLA_CIMA):
             self.seleciona(self.indice - 1)
-        if teclado.key_down(TECLA_BAIXO):
+        if self.teclado.key_down(TECLA_BAIXO):
             self.seleciona(self.indice + 1)
+        acao = self.acoes.get(self.escolhida())
+        if acao is not None:
+            acao()
 
     def seleciona(self, indice):
         self.botoes[self.indice].selecionado = False
@@ -341,15 +343,15 @@ class Menu:
             return self.botoes[self.indice].opcao
         return None
 
-    def desenha(self):
+    def draw(self):
         self.logo.draw()
         for botao in self.botoes:
             botao.desenha()
 
 
-class Manual:
+class Manual(Scene):
     def __init__(self):
-        self.janela = Window.get_instance()
+        super().__init__()
         self.titulo = TextoSprite(MANUAL_TITULO)
         self.titulo.centraliza(MANUAL_TITULO_Y)
 
@@ -362,15 +364,16 @@ class Manual:
         self.rodape = TextoSprite(MANUAL_RODAPE)
         self.rodape.centraliza(MANUAL_RODAPE_Y)
 
-    def desenha(self):
+    def draw(self):
         self.titulo.desenha()
         for linha, x, y in self.linhas:
             self.janela.draw_text(linha, x, y, MANUAL_TEXTO_TAMANHO)
         self.rodape.desenha()
 
 
-class Opcoes:
+class Opcoes(Scene):
     def __init__(self):
+        super().__init__()
         self.mostrar_fps = False
         self.titulo = TextoSprite(OPCOES_TITULO)
         self.titulo.centraliza(OPCOES_TITULO_Y)
@@ -383,19 +386,21 @@ class Opcoes:
         self.rodape = TextoSprite(MANUAL_RODAPE)
         self.rodape.centraliza(MANUAL_RODAPE_Y)
 
-    def atualiza(self):
+    def loop(self):
         if confirmou():
             self.mostrar_fps = not self.mostrar_fps
 
-    def desenha(self):
+    def draw(self):
         self.titulo.desenha()
         self.textos_fps[self.mostrar_fps].desenha()
         self.instrucao.desenha()
         self.rodape.desenha()
 
 
-class Vitoria:
-    def __init__(self):
+class Vitoria(Scene):
+    def __init__(self, ao_confirmar):
+        super().__init__()
+        self.ao_confirmar = ao_confirmar
         self.titulos = {}
         for lado, caminho in VENCEDOR_PNG.items():
             titulo = Elemento(caminho)
@@ -416,10 +421,12 @@ class Vitoria:
     def para(self):
         self.musica.stop(fade_out_ms=100)
 
-    def atualiza(self, dt):
-        self.tempo = (self.tempo + dt) % (2 * VITORIA_PISCA)
+    def loop(self):
+        self.tempo = (self.tempo + delta_time()) % (2 * VITORIA_PISCA)
+        if confirmou():
+            self.ao_confirmar()
 
-    def desenha(self):
+    def draw(self):
         if self.tempo < VITORIA_PISCA:
             self.titulos[self.vencedor].draw()
         self.instrucao.desenha()
@@ -428,29 +435,30 @@ class Vitoria:
 class Jogo:
     def __init__(self):
         self.janela = Window(LARGURA, ALTURA, TITULO)
-        self.menu = Menu()
+        self.menu = Menu({
+            JOGAR: self.jogar,
+            COMO_JOGAR: self.abre_manual,
+            OPCOES: self.abre_opcoes,
+            SAIR: self.sair,
+        })
         self.manual = Manual()
         self.opcoes = Opcoes()
-        self.vitoria = Vitoria()
+        self.vitoria = Vitoria(self.volta_ao_menu)
         self.musica_menu = Music(MENU_MUSICA)
         self.musica_partida = Music(PARTIDA_MUSICA)
-        self.partida = None
-        self.tela = TELA_MENU
         self.rodando = True
+        self.mostra(self.menu)
         self.toca(self.musica_menu)
 
     def run(self):
         while self.rodando:
             if self.janela.keyboard.key_down(TECLA_SAIR):
                 self.voltar()
-            self.atualiza_e_desenha()
+            SceneManager.run()
             if self.opcoes.mostrar_fps:
                 self.desenha_fps()
             self.janela.update()
         self.janela.close()
-
-    def delta_time(self):
-        return min(self.janela.delta_time(), DT_MAXIMO)
 
     def desenha_fps(self):
         fps = int(self.janela.get_fps())
@@ -459,54 +467,39 @@ class Jogo:
     def toca(self, musica):
         musica.play(loops=-1, fade_in_ms=MUSICA_FADE_MS)
 
+    def mostra(self, tela):
+        self.tela = tela
+        SceneManager.change_scene(tela)
+
+    def jogar(self):
+        self.toca(self.musica_partida)
+        self.mostra(Partida(self.vence))
+
+    def abre_manual(self):
+        self.mostra(self.manual)
+
+    def abre_opcoes(self):
+        self.mostra(self.opcoes)
+
+    def vence(self, vencedor):
+        self.vitoria.inicia(vencedor)
+        self.mostra(self.vitoria)
+
+    def sair(self):
+        self.rodando = False
+
     def volta_ao_menu(self):
-        if self.tela == TELA_VITORIA:
+        if self.tela is self.vitoria:
             self.vitoria.para()
-        if self.tela in (TELA_VITORIA, TELA_JOGO):
-            self.partida = None
+        if self.tela not in (self.manual, self.opcoes):
             self.toca(self.musica_menu)
-        self.tela = TELA_MENU
+        self.mostra(self.menu)
 
     def voltar(self):
-        if self.tela == TELA_MENU:
-            self.rodando = False
+        if self.tela is self.menu:
+            self.sair()
         else:
             self.volta_ao_menu()
-
-    def atualiza_e_desenha(self):
-        if self.tela == TELA_MENU:
-            self.atualiza_menu()
-            self.menu.desenha()
-        elif self.tela == TELA_MANUAL:
-            self.manual.desenha()
-        elif self.tela == TELA_OPCOES:
-            self.opcoes.atualiza()
-            self.opcoes.desenha()
-        elif self.tela == TELA_VITORIA:
-            self.vitoria.atualiza(self.delta_time())
-            self.vitoria.desenha()
-            if confirmou():
-                self.volta_ao_menu()
-        else:
-            self.partida.atualiza(self.delta_time())
-            self.partida.desenha()
-            if self.partida.vencedor is not None:
-                self.tela = TELA_VITORIA
-                self.vitoria.inicia(self.partida.vencedor)
-
-    def atualiza_menu(self):
-        self.menu.atualiza()
-        opcao = self.menu.escolhida()
-        if opcao == JOGAR:
-            self.toca(self.musica_partida)
-            self.partida = Partida()
-            self.tela = TELA_JOGO
-        elif opcao == COMO_JOGAR:
-            self.tela = TELA_MANUAL
-        elif opcao == OPCOES:
-            self.tela = TELA_OPCOES
-        elif opcao == SAIR:
-            self.rodando = False
 
 
 Jogo().run()
