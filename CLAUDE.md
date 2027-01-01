@@ -54,7 +54,7 @@ Regras de trabalho para o Claude neste repositório. Explicações sobre o proje
 
 1. Atualize `docs/STATUS.md` e peça o "Aprovo" para fazer os commits, o push e abrir o PR.
 2. Com o "Aprovo", faça os commits e o push do que faltar e confira se não sobrou nada.
-3. Abra o PR contra `develop` com as seções "Closes #N", "O que mudou" e "Pendente".
+3. Abra o PR contra `develop` com as seções "Closes #N", "O que mudou" e "Pendente". Depois, na mesma branch, escreva "Concluída no PR N" na linha da issue em `docs/STATUS.md` e faça o commit e o push. Não escreva "falta mesclar" nem "PR aberto".
 4. Não mescle nem aprove o PR. Quem mescla é a usuária.
 5. Depois que ela mesclar, feche a issue com um comentário apontando o PR e a branch. O `Closes` não fecha nem liga sozinho porque a base é `develop`.
 6. Comente nas issues afetadas pelo que mudou.
