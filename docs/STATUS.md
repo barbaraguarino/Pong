@@ -6,7 +6,7 @@
 - O jogo tem: menu com 5 botões (Jogar, Como jogar, Ranking, Opções, Sair), tela "Como jogar", tela de opções com a escolha de mostrar o FPS, escolha de 1 ou 2 jogadores, partida (raquetes, bola com ângulo sorteado, rebate com aceleração, gol, placar), tela de vitória que pisca com música, música no menu e na partida, e `ESC` para desistir da partida.
 - Issue 47 (telas com `Scene` e `SceneManager`) feita na branch `feature/telas-com-scene`. Testada sem janela, com teclas simuladas, e conferida pela Barbara; concluída no PR 48.
 - Issue 11 (escolha de 1 ou 2 jogadores) feita na branch `feature/escolha-de-modo`. Concluída no PR 49.
-- Issue 14 (computador que segue a bola) feita na branch `feature/ia-segue-a-bola`. Testada sem janela; a Barbara jogou e aprovou a perseguição, e falta conferir o passeio. Falta mesclar o PR.
+- Issue 14 (computador que segue a bola) feita na branch `feature/ia-segue-a-bola`. Testada sem janela; a Barbara jogou e aprovou a perseguição, e falta conferir o passeio. Concluída no PR 50.
 - Com 1 jogador, se o computador vencer, a tela mostra "jogador 2 venceu".
 - O Ranking aparece no menu e ainda não faz nada.
 
