@@ -26,6 +26,13 @@ Só entram escolhas que mudam o projeto e tinham alternativa real, em poucas lin
 - **Por quê:** a tela de modo é só o logo e uma lista de botões, como o menu. O `Menu` passou a receber os nomes dos botões.
 - **Alternativa:** criar uma classe `EscolhaDeModo`, que repetiria o código do `Menu`.
 
+## Computador é um `Jogador` que reage tarde e passeia (2027-01-01, issue 14)
+
+- **Por quê:** ele tem raquete e pontos como qualquer jogador, e só o `atualiza(dt)` muda. Seguir a bola o tempo todo parecia adivinhação quando a Barbara jogou; agora ele só persegue quando a bola vem e passa do meio.
+- **Passeio:** fora da perseguição, às vezes mexe e às vezes fica parado, por sorteio, para parecer humano. Antes voltava ao centro. A issue pede um computador não aleatório: o sorteio não entra na reação à bola.
+- **Velocidade:** 300 px/s. Em simulação contra um adversário que não erra (150 pontos), perdeu o ponto em até 10 rebatidas em 60% das vezes com 250, 50% com 275, 33% com 300 e 31% com 325. Outra sequência de sorteios deu 39% com 300.
+- **Alternativa:** uma classe `IA` separada ou uma `Raquete` controlada por estratégia (citadas na issue).
+
 ## FPS opcional, desligado por padrão (2026-12-30)
 
 - **Por quê:** o contador de FPS do código antigo é uma ajuda de desenvolvimento, e a Barbara quis que o jogador escolhesse mostrar ou não. Fica em Opções.
