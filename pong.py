@@ -310,14 +310,14 @@ class Botao:
 
 
 class Menu(Scene):
-    def __init__(self, acoes):
+    def __init__(self, nomes, acoes):
         super().__init__()
         self.acoes = acoes
         self.logo = Elemento(LOGO_PNG)
         self.logo.centraliza(vertical=False)
         self.logo.y = LOGO_Y
 
-        self.botoes = [Botao(opcao) for opcao in MENU_OPCOES]
+        self.botoes = [Botao(opcao) for opcao in nomes]
         for i, botao in enumerate(self.botoes):
             botao.set_position(self.janela.largura / 2 - botao.normal.width / 2,
                                BOTOES_Y + i * BOTOES_ESPACO)
@@ -435,7 +435,7 @@ class Vitoria(Scene):
 class Jogo:
     def __init__(self):
         self.janela = Window(LARGURA, ALTURA, TITULO)
-        self.menu = Menu({
+        self.menu = Menu(MENU_OPCOES, {
             JOGAR: self.jogar,
             COMO_JOGAR: self.abre_manual,
             OPCOES: self.abre_opcoes,
