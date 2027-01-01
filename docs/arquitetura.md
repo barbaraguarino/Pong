@@ -7,10 +7,11 @@ O jogo está em `pong.py`. As constantes ficam no topo e as classes vêm depois.
 ```
 Jogo                         (janela, laço, troca de tela, músicas, FPS)
 ├── Menu → Botao × 5 → Elemento × 2 (imagem normal e selecionada)
+├── Menu → Botao × 3   (escolha de 1 ou 2 jogadores)
 ├── Manual → TextoSprite (título e rodapé)
 ├── Opcoes → TextoSprite (guarda se o FPS aparece)
 ├── Vitoria → Elemento × 2 (títulos), TextoSprite, Music
-└── Partida                  (criada a cada "Jogar")
+└── Partida                  (criada a cada modo escolhido)
       ├── Elemento           (linha central)
       ├── Jogador × 2 → Raquete
       ├── Bola
@@ -44,7 +45,7 @@ O resto é "tem um": o `Jogador` tem uma `Raquete`, a `Partida` tem jogadores, b
 | `Placar` | Mostra os pontos de cada jogador, um de cada lado da linha central, com os dígitos em pixel. Só refaz o número quando os pontos mudam. |
 | `TextoSprite` | Escreve um texto com uma imagem por caractere (`sprites/ui/font/` para letras, `sprites/game/digits/` para números). |
 | `Botao` | Um botão do menu: imagem normal, imagem selecionada e se está selecionado. |
-| `Menu` | O logo e os botões. ↑ e ↓ trocam a seleção, `escolhida()` diz qual opção o ENTER confirmou. Chama a função que recebeu para aquela opção. |
+| `Menu` | O logo e os botões cujos nomes recebeu. Serve ao menu principal e à escolha de modo. ↑ e ↓ trocam a seleção, `escolhida()` diz qual opção o ENTER confirmou. Chama a função que recebeu para aquela opção. |
 | `Manual` | A tela "Como jogar". O corpo usa a fonte do sistema (`draw_text`) para ficar legível. |
 | `Opcoes` | A tela de opções. Por enquanto tem uma só: mostrar o FPS (sim ou não). O ENTER troca. O `Jogo` lê `opcoes.mostrar_fps` e desenha o FPS em qualquer tela, no canto superior esquerdo. Começa desligado. |
 | `Vitoria` | A tela de quem venceu: o título pisca e toca o jingle uma vez. |
@@ -52,9 +53,10 @@ O resto é "tem um": o `Jogador` tem uma `Raquete`, a `Partida` tem jogadores, b
 ## Decisões de funcionamento
 
 - **Telas:** cada tela herda de `Scene`. A cada quadro, `SceneManager.run()` chama o `loop()` e o `draw()` da tela atual. Se o `loop()` trocar de tela, o `draw()` do mesmo quadro já é o da nova.
-- **Troca de tela:** a tela não conhece o `Jogo` nem as outras telas; recebe na criação a função que deve chamar (`Menu` recebe um dicionário opção → função, `Partida` recebe `ao_vencer` e `Vitoria` recebe `ao_confirmar`).
-- **ESC:** no menu sai do jogo. No manual, nas opções, na partida (desistir) e na vitória volta ao menu. Usa `key_down`, que só vale no quadro em que a tecla foi apertada.
-- **Partida nova:** o `Jogo` cria uma `Partida` ao escolher "Jogar", e ela deixa de ser usada quando a tela troca. Por isso toda partida começa em 0 a 0.
+- **Troca de tela:** a tela não conhece o `Jogo` nem as outras telas; recebe na criação a função que deve chamar (`Menu` recebe os nomes dos botões e um dicionário nome → função, `Partida` recebe o modo e `ao_vencer` e `Vitoria` recebe `ao_confirmar`).
+- **ESC:** no menu sai do jogo. Na escolha de modo, no manual, nas opções, na partida (desistir) e na vitória volta ao menu. Usa `key_down`, que só vale no quadro em que a tecla foi apertada.
+- **Partida nova:** o `Jogo` cria uma `Partida` ao escolher o modo, e ela deixa de ser usada quando a tela troca. Por isso toda partida começa em 0 a 0.
+- **Modo:** "Jogar" abre a escolha de modo, sempre com "1 jogador" selecionado. O modo (`UM_JOGADOR` ou `DOIS_JOGADORES`) vai para a `Partida`. Com 1 jogador, o `Jogador` da direita recebe `teclas=None` e a raquete fica parada, até o computador (issue 14). A música da partida só começa depois da escolha.
 - **Lados:** `ESQUERDA = -1` e `DIREITA = 1`. Os jogadores ficam num dicionário por lado, então quem pontua quando a bola sai por `lado` é `jogadores[-lado]`.
 - **Direção da bola:** cada saída sorteia um ângulo entre `-ANGULO_MAXIMO` e `+ANGULO_MAXIMO` graus em relação à horizontal. `dir_x = cos` e `dir_y = sen`, então a velocidade total é sempre `velocidade`. Depois de um gol, a bola sai para o lado de quem sofreu o gol, sem esperar nenhuma tecla.
 - **Delta time:** a bola e as raquetes andam em pixels por segundo. As telas leem o `dt` com a função `delta_time()`, limitado a `DT_MAXIMO` (1/30 s), para o tempo da abertura do PPlay não causar um salto no 2º quadro.
